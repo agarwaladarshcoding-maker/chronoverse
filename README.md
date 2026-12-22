@@ -30,6 +30,18 @@ analytics into one self-hosted stack.
 - **Security by default in compose**: generated certificates, TLS/mTLS across infrastructure and gRPC services, CSRF-protected session cookies, and Ed25519 JWTs for service authorization.
 - **Observability**: OpenTelemetry traces, metrics, and logs exported to the bundled Grafana OTEL LGTM stack, with a pre-provisioned Chronoverse dashboard.
 
+## Pause and resume (added in this fork)
+
+A run of the development stack with a `HEARTBEAT` workflow scheduled every minute (22 December 2026, times in IST):
+
+| Time | Step | Completed runs |
+|---|---|---|
+| 18:37:04 | `POST /workflows/{workflow_id}/pause` | 1 |
+| 18:39:40 | Still paused, about 2.5 minutes later | 1 |
+| 18:39:50 | 10 seconds after `POST /workflows/{workflow_id}/resume` | 2 |
+
+Nothing ran while the workflow was paused, and the missed runs became a single run on resume. This run covered heartbeat workflows only, not container workflows or the dashboard.
+
 ## Architecture
 
 Chronoverse uses a message-driven microservice architecture:
