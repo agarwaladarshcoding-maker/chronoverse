@@ -30,7 +30,7 @@ analytics into one self-hosted stack.
 - **Security by default in compose**: generated certificates, TLS/mTLS across infrastructure and gRPC services, CSRF-protected session cookies, and Ed25519 JWTs for service authorization.
 - **Observability**: OpenTelemetry traces, metrics, and logs exported to the bundled Grafana OTEL LGTM stack, with a pre-provisioned Chronoverse dashboard.
 
-## Pause and resume (added in this fork)
+## Pause and resume
 
 A run of the development stack with a `HEARTBEAT` workflow scheduled every minute (22 December 2026, times in IST):
 
