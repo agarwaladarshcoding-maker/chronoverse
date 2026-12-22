@@ -113,6 +113,7 @@ message GetWorkflowResponse {
   string resolved_image_digest                = 15; // Immutable image digest for container workflows
   int64  config_revision                      = 16; // Optimistic-concurrency revision of the editable configuration; pass it back as expected_config_revision on update
   string schedule_quiesced_at                 = 17; // Server-recorded time automatic scheduling quiesced (no future occurrence) for the current generation; empty when scheduling is live
+  string paused_at = 18; // Time the workflow was paused; empty when it is not paused
 }
 
 // GetWorkflowByIDRequest contains the details needed to get a workflow by workflow_id.
@@ -257,6 +258,7 @@ message WorkflowsByUserIDResponse {
   string resolved_image_digest                = 14; // Immutable image digest for container workflows
   int64  config_revision                      = 15; // Optimistic-concurrency revision of the editable configuration; pass it back as expected_config_revision on update
   string schedule_quiesced_at                 = 16; // Server-recorded quiescence time for the current generation; empty when scheduling is live
+  string paused_at = 17; // Time the workflow was paused; empty when it is not paused
 }
 
 // ListWorkflowsResponse contains the result of a workflow listing attempt.
@@ -266,6 +268,16 @@ message ListWorkflowsResponse {
 }
 
 // WorkflowsService handles workflow related operations.
+// SetWorkflowPausedRequest pauses or resumes a workflow.
+message SetWorkflowPausedRequest {
+  string id      = 1; // ID of the workflow
+  string user_id = 2; // ID of the user
+  bool   paused  = 3; // True to hold dispatch, false to resume it
+}
+
+// SetWorkflowPausedResponse is empty; the call either applies or fails.
+message SetWorkflowPausedResponse {}
+
 service WorkflowsService {
     // CreateWorkflow a new workflow.
   rpc CreateWorkflow(CreateWorkflowRequest) returns (CreateWorkflowResponse) {}
@@ -301,6 +313,10 @@ service WorkflowsService {
 
     // TerminateWorkflow terminates a workflow.
   rpc TerminateWorkflow(TerminateWorkflowRequest) returns(TerminateWorkflowResponse) {}
+
+  // SetWorkflowPaused holds or releases job dispatch for a workflow. Jobs
+  // already queued or running are not affected. Repeating a call is safe.
+  rpc SetWorkflowPaused(SetWorkflowPausedRequest) returns (SetWorkflowPausedResponse) {}
 
     // DeleteWorkflow deletes a workflow.
   rpc DeleteWorkflow(DeleteWorkflowRequest) returns (DeleteWorkflowResponse) {}

@@ -68,6 +68,17 @@ func (f *fakeWorkflowsService) UpdateWorkflow(
 	return nil, status.Error(codes.Unimplemented, "not implemented")
 }
 
+func (f *fakeWorkflowsService) SetWorkflowPaused(
+	context.Context,
+	*workflowspb.SetWorkflowPausedRequest,
+	...grpc.CallOption,
+) (
+	*workflowspb.SetWorkflowPausedResponse,
+	error,
+) {
+	return nil, status.Error(codes.Unimplemented, "not implemented")
+}
+
 func (f *fakeWorkflowsService) UpdateWorkflowBuildStatus(
 	context.Context,
 	*workflowspb.UpdateWorkflowBuildStatusRequest,

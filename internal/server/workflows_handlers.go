@@ -189,6 +189,34 @@ func (s *Server) handleTerminateWorkflow(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// handleSetWorkflowPaused serves both the pause and the resume route.
+func (s *Server) handleSetWorkflowPaused(paused bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		workflowID := r.PathValue("workflow_id")
+		if workflowID == "" {
+			http.Error(w, "workflow ID not found", http.StatusBadRequest)
+			return
+		}
+
+		userID, ok := requestUserID(w, r)
+		if !ok {
+			return
+		}
+
+		_, err := s.workflowsClient.SetWorkflowPaused(r.Context(), &workflowspb.SetWorkflowPausedRequest{
+			Id:     workflowID,
+			UserId: userID,
+			Paused: paused,
+		})
+		if err != nil {
+			s.handleError(w, r, err, "failed to change the workflow pause state")
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 func (s *Server) handleDeleteWorkflow(w http.ResponseWriter, r *http.Request) {
 	workflowID := r.PathValue("workflow_id")
 	if workflowID == "" {

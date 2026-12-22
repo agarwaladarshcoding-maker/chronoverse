@@ -49,6 +49,7 @@ type Repository interface {
 	ResetWorkflowConsecutiveJobFailuresCount(ctx context.Context, workflowID, userID, jobID string) error
 	SetWorkflowScheduleQuiesced(ctx context.Context, workflowID, userID string, generation int64, schedulingKey string) (bool, error)
 	TerminateWorkflow(ctx context.Context, workflowID, userID string) error
+	SetWorkflowPaused(ctx context.Context, workflowID, userID string, paused bool) error
 	DeleteWorkflow(ctx context.Context, workflowID, userID string) error
 	ListWorkflows(ctx context.Context, userID, cursor string, filters *workflowsmodel.ListWorkflowsFilters) (*workflowsmodel.ListWorkflowsResponse, error)
 }
@@ -549,6 +550,34 @@ func (s *Service) TerminateWorkflow(ctx context.Context, req *workflowspb.Termin
 	}
 
 	return nil
+}
+
+// SetWorkflowPausedRequest holds the request parameters for pausing or resuming a workflow.
+type SetWorkflowPausedRequest struct {
+	ID     string `validate:"required"`
+	UserID string `validate:"required"`
+}
+
+// SetWorkflowPaused pauses or resumes a workflow.
+func (s *Service) SetWorkflowPaused(ctx context.Context, req *workflowspb.SetWorkflowPausedRequest) (err error) {
+	ctx, span := s.tp.Start(ctx, "Service.SetWorkflowPaused")
+	defer func() {
+		if err != nil {
+			span.SetStatus(otelcodes.Error, err.Error())
+			span.RecordError(err)
+		}
+		span.End()
+	}()
+
+	err = s.validator.Struct(&SetWorkflowPausedRequest{
+		ID:     req.GetId(),
+		UserID: req.GetUserId(),
+	})
+	if err != nil {
+		return status.Errorf(codes.InvalidArgument, "invalid request: %v", err)
+	}
+
+	return s.repo.SetWorkflowPaused(ctx, req.GetId(), req.GetUserId(), req.GetPaused())
 }
 
 // DeleteWorkflowRequest holds the request parameters for deleting a workflow.

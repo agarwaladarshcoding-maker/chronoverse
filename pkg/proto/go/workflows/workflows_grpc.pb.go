@@ -29,6 +29,7 @@ const (
 	WorkflowsService_ResetWorkflowConsecutiveJobFailuresCount_FullMethodName     = "/workflows.WorkflowsService/ResetWorkflowConsecutiveJobFailuresCount"
 	WorkflowsService_SetWorkflowScheduleQuiesced_FullMethodName                  = "/workflows.WorkflowsService/SetWorkflowScheduleQuiesced"
 	WorkflowsService_TerminateWorkflow_FullMethodName                            = "/workflows.WorkflowsService/TerminateWorkflow"
+	WorkflowsService_SetWorkflowPaused_FullMethodName                            = "/workflows.WorkflowsService/SetWorkflowPaused"
 	WorkflowsService_DeleteWorkflow_FullMethodName                               = "/workflows.WorkflowsService/DeleteWorkflow"
 	WorkflowsService_ListWorkflows_FullMethodName                                = "/workflows.WorkflowsService/ListWorkflows"
 )
@@ -36,8 +37,6 @@ const (
 // WorkflowsServiceClient is the client API for WorkflowsService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// WorkflowsService handles workflow related operations.
 type WorkflowsServiceClient interface {
 	// CreateWorkflow a new workflow.
 	CreateWorkflow(ctx context.Context, in *CreateWorkflowRequest, opts ...grpc.CallOption) (*CreateWorkflowResponse, error)
@@ -64,6 +63,9 @@ type WorkflowsServiceClient interface {
 	SetWorkflowScheduleQuiesced(ctx context.Context, in *SetWorkflowScheduleQuiescedRequest, opts ...grpc.CallOption) (*SetWorkflowScheduleQuiescedResponse, error)
 	// TerminateWorkflow terminates a workflow.
 	TerminateWorkflow(ctx context.Context, in *TerminateWorkflowRequest, opts ...grpc.CallOption) (*TerminateWorkflowResponse, error)
+	// SetWorkflowPaused holds or releases job dispatch for a workflow. Jobs
+	// already queued or running are not affected. Repeating a call is safe.
+	SetWorkflowPaused(ctx context.Context, in *SetWorkflowPausedRequest, opts ...grpc.CallOption) (*SetWorkflowPausedResponse, error)
 	// DeleteWorkflow deletes a workflow.
 	DeleteWorkflow(ctx context.Context, in *DeleteWorkflowRequest, opts ...grpc.CallOption) (*DeleteWorkflowResponse, error)
 	// ListWorkflows returns a list of all workflows owned by a user.
@@ -178,6 +180,16 @@ func (c *workflowsServiceClient) TerminateWorkflow(ctx context.Context, in *Term
 	return out, nil
 }
 
+func (c *workflowsServiceClient) SetWorkflowPaused(ctx context.Context, in *SetWorkflowPausedRequest, opts ...grpc.CallOption) (*SetWorkflowPausedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetWorkflowPausedResponse)
+	err := c.cc.Invoke(ctx, WorkflowsService_SetWorkflowPaused_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *workflowsServiceClient) DeleteWorkflow(ctx context.Context, in *DeleteWorkflowRequest, opts ...grpc.CallOption) (*DeleteWorkflowResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteWorkflowResponse)
@@ -201,8 +213,6 @@ func (c *workflowsServiceClient) ListWorkflows(ctx context.Context, in *ListWork
 // WorkflowsServiceServer is the server API for WorkflowsService service.
 // All implementations should embed UnimplementedWorkflowsServiceServer
 // for forward compatibility.
-//
-// WorkflowsService handles workflow related operations.
 type WorkflowsServiceServer interface {
 	// CreateWorkflow a new workflow.
 	CreateWorkflow(context.Context, *CreateWorkflowRequest) (*CreateWorkflowResponse, error)
@@ -229,6 +239,9 @@ type WorkflowsServiceServer interface {
 	SetWorkflowScheduleQuiesced(context.Context, *SetWorkflowScheduleQuiescedRequest) (*SetWorkflowScheduleQuiescedResponse, error)
 	// TerminateWorkflow terminates a workflow.
 	TerminateWorkflow(context.Context, *TerminateWorkflowRequest) (*TerminateWorkflowResponse, error)
+	// SetWorkflowPaused holds or releases job dispatch for a workflow. Jobs
+	// already queued or running are not affected. Repeating a call is safe.
+	SetWorkflowPaused(context.Context, *SetWorkflowPausedRequest) (*SetWorkflowPausedResponse, error)
 	// DeleteWorkflow deletes a workflow.
 	DeleteWorkflow(context.Context, *DeleteWorkflowRequest) (*DeleteWorkflowResponse, error)
 	// ListWorkflows returns a list of all workflows owned by a user.
@@ -271,6 +284,9 @@ func (UnimplementedWorkflowsServiceServer) SetWorkflowScheduleQuiesced(context.C
 }
 func (UnimplementedWorkflowsServiceServer) TerminateWorkflow(context.Context, *TerminateWorkflowRequest) (*TerminateWorkflowResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method TerminateWorkflow not implemented")
+}
+func (UnimplementedWorkflowsServiceServer) SetWorkflowPaused(context.Context, *SetWorkflowPausedRequest) (*SetWorkflowPausedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetWorkflowPaused not implemented")
 }
 func (UnimplementedWorkflowsServiceServer) DeleteWorkflow(context.Context, *DeleteWorkflowRequest) (*DeleteWorkflowResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteWorkflow not implemented")
@@ -478,6 +494,24 @@ func _WorkflowsService_TerminateWorkflow_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkflowsService_SetWorkflowPaused_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetWorkflowPausedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowsServiceServer).SetWorkflowPaused(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowsService_SetWorkflowPaused_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowsServiceServer).SetWorkflowPaused(ctx, req.(*SetWorkflowPausedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _WorkflowsService_DeleteWorkflow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteWorkflowRequest)
 	if err := dec(in); err != nil {
@@ -560,6 +594,10 @@ var WorkflowsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TerminateWorkflow",
 			Handler:    _WorkflowsService_TerminateWorkflow_Handler,
+		},
+		{
+			MethodName: "SetWorkflowPaused",
+			Handler:    _WorkflowsService_SetWorkflowPaused_Handler,
 		},
 		{
 			MethodName: "DeleteWorkflow",

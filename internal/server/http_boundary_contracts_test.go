@@ -101,6 +101,20 @@ func (c *boundaryWorkflowClient) TerminateWorkflow(
 	return &workflowspb.TerminateWorkflowResponse{}, nil
 }
 
+func (c *boundaryWorkflowClient) SetWorkflowPaused(
+	ctx context.Context,
+	req *workflowspb.SetWorkflowPausedRequest,
+	_ ...grpc.CallOption,
+) (
+	*workflowspb.SetWorkflowPausedResponse,
+	error,
+) {
+	if err := c.call(ctx, req); err != nil {
+		return nil, err
+	}
+	return &workflowspb.SetWorkflowPausedResponse{}, nil
+}
+
 func (c *boundaryWorkflowClient) DeleteWorkflow(
 	ctx context.Context,
 	req *workflowspb.DeleteWorkflowRequest,
@@ -236,6 +250,14 @@ func boundaryEndpoints(userID string) []boundaryEndpoint {
 				`"config_revision":7,"schedule_quiesced_at":"2026-12-21T04:05:06.000000007Z"}],"cursor":"next-page"}`,
 			http.StatusOK,
 			&workflowspb.ListWorkflowsRequest{UserId: userID, Filters: &workflowspb.ListWorkflowsFilters{}}, (*Server).handleListWorkflows,
+		},
+		{
+			"pause", http.MethodPost, "/workflows/" + boundaryWorkflowID + "/pause", "", "", http.StatusNoContent,
+			&workflowspb.SetWorkflowPausedRequest{Id: boundaryWorkflowID, UserId: userID, Paused: true}, func(s *Server, w http.ResponseWriter, r *http.Request) { s.handleSetWorkflowPaused(true)(w, r) },
+		},
+		{
+			"resume", http.MethodPost, "/workflows/" + boundaryWorkflowID + "/resume", "", "", http.StatusNoContent,
+			&workflowspb.SetWorkflowPausedRequest{Id: boundaryWorkflowID, UserId: userID}, func(s *Server, w http.ResponseWriter, r *http.Request) { s.handleSetWorkflowPaused(false)(w, r) },
 		},
 	}
 }

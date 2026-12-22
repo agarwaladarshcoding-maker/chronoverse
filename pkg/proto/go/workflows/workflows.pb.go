@@ -599,6 +599,7 @@ type GetWorkflowResponse struct {
 	ResolvedImageDigest              string                 `protobuf:"bytes,15,opt,name=resolved_image_digest,json=resolvedImageDigest,proto3" json:"resolved_image_digest,omitempty"`                                            // Immutable image digest for container workflows
 	ConfigRevision                   int64                  `protobuf:"varint,16,opt,name=config_revision,json=configRevision,proto3" json:"config_revision,omitempty"`                                                            // Optimistic-concurrency revision of the editable configuration; pass it back as expected_config_revision on update
 	ScheduleQuiescedAt               string                 `protobuf:"bytes,17,opt,name=schedule_quiesced_at,json=scheduleQuiescedAt,proto3" json:"schedule_quiesced_at,omitempty"`                                               // Server-recorded time automatic scheduling quiesced (no future occurrence) for the current generation; empty when scheduling is live
+	PausedAt                         string                 `protobuf:"bytes,18,opt,name=paused_at,json=pausedAt,proto3" json:"paused_at,omitempty"`                                                                               // Time the workflow was paused; empty when it is not paused
 	unknownFields                    protoimpl.UnknownFields
 	sizeCache                        protoimpl.SizeCache
 }
@@ -748,6 +749,13 @@ func (x *GetWorkflowResponse) GetConfigRevision() int64 {
 func (x *GetWorkflowResponse) GetScheduleQuiescedAt() string {
 	if x != nil {
 		return x.ScheduleQuiescedAt
+	}
+	return ""
+}
+
+func (x *GetWorkflowResponse) GetPausedAt() string {
+	if x != nil {
+		return x.PausedAt
 	}
 	return ""
 }
@@ -1825,6 +1833,7 @@ type WorkflowsByUserIDResponse struct {
 	ResolvedImageDigest              string                 `protobuf:"bytes,14,opt,name=resolved_image_digest,json=resolvedImageDigest,proto3" json:"resolved_image_digest,omitempty"`                                            // Immutable image digest for container workflows
 	ConfigRevision                   int64                  `protobuf:"varint,15,opt,name=config_revision,json=configRevision,proto3" json:"config_revision,omitempty"`                                                            // Optimistic-concurrency revision of the editable configuration; pass it back as expected_config_revision on update
 	ScheduleQuiescedAt               string                 `protobuf:"bytes,16,opt,name=schedule_quiesced_at,json=scheduleQuiescedAt,proto3" json:"schedule_quiesced_at,omitempty"`                                               // Server-recorded quiescence time for the current generation; empty when scheduling is live
+	PausedAt                         string                 `protobuf:"bytes,17,opt,name=paused_at,json=pausedAt,proto3" json:"paused_at,omitempty"`                                                                               // Time the workflow was paused; empty when it is not paused
 	unknownFields                    protoimpl.UnknownFields
 	sizeCache                        protoimpl.SizeCache
 }
@@ -1971,6 +1980,13 @@ func (x *WorkflowsByUserIDResponse) GetScheduleQuiescedAt() string {
 	return ""
 }
 
+func (x *WorkflowsByUserIDResponse) GetPausedAt() string {
+	if x != nil {
+		return x.PausedAt
+	}
+	return ""
+}
+
 // ListWorkflowsResponse contains the result of a workflow listing attempt.
 type ListWorkflowsResponse struct {
 	state         protoimpl.MessageState       `protogen:"open.v1"`
@@ -2024,6 +2040,105 @@ func (x *ListWorkflowsResponse) GetCursor() string {
 	return ""
 }
 
+// WorkflowsService handles workflow related operations.
+// SetWorkflowPausedRequest pauses or resumes a workflow.
+type SetWorkflowPausedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                       // ID of the workflow
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // ID of the user
+	Paused        bool                   `protobuf:"varint,3,opt,name=paused,proto3" json:"paused,omitempty"`              // True to hold dispatch, false to resume it
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWorkflowPausedRequest) Reset() {
+	*x = SetWorkflowPausedRequest{}
+	mi := &file_workflows_workflows_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWorkflowPausedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWorkflowPausedRequest) ProtoMessage() {}
+
+func (x *SetWorkflowPausedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workflows_workflows_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWorkflowPausedRequest.ProtoReflect.Descriptor instead.
+func (*SetWorkflowPausedRequest) Descriptor() ([]byte, []int) {
+	return file_workflows_workflows_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *SetWorkflowPausedRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SetWorkflowPausedRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetWorkflowPausedRequest) GetPaused() bool {
+	if x != nil {
+		return x.Paused
+	}
+	return false
+}
+
+// SetWorkflowPausedResponse is empty; the call either applies or fails.
+type SetWorkflowPausedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWorkflowPausedResponse) Reset() {
+	*x = SetWorkflowPausedResponse{}
+	mi := &file_workflows_workflows_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWorkflowPausedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWorkflowPausedResponse) ProtoMessage() {}
+
+func (x *SetWorkflowPausedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workflows_workflows_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWorkflowPausedResponse.ProtoReflect.Descriptor instead.
+func (*SetWorkflowPausedResponse) Descriptor() ([]byte, []int) {
+	return file_workflows_workflows_proto_rawDescGZIP(), []int{28}
+}
+
 var File_workflows_workflows_proto protoreflect.FileDescriptor
 
 const file_workflows_workflows_proto_rawDesc = "" +
@@ -2068,7 +2183,7 @@ const file_workflows_workflows_proto_rawDesc = "" +
 	"!UpdateWorkflowBuildStatusResponse\"=\n" +
 	"\x12GetWorkflowRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xb5\x05\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xd2\x05\n" +
 	"\x13GetWorkflowResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -2091,7 +2206,8 @@ const file_workflows_workflows_proto_rawDesc = "" +
 	"\x12resolved_image_ref\x18\x0e \x01(\tR\x10resolvedImageRef\x122\n" +
 	"\x15resolved_image_digest\x18\x0f \x01(\tR\x13resolvedImageDigest\x12'\n" +
 	"\x0fconfig_revision\x18\x10 \x01(\x03R\x0econfigRevision\x120\n" +
-	"\x14schedule_quiesced_at\x18\x11 \x01(\tR\x12scheduleQuiescedAt\"(\n" +
+	"\x14schedule_quiesced_at\x18\x11 \x01(\tR\x12scheduleQuiescedAt\x12\x1b\n" +
+	"\tpaused_at\x18\x12 \x01(\tR\bpausedAt\"(\n" +
 	"\x16GetWorkflowByIDRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"E\n" +
 	"\x1aGetWorkflowMetadataRequest\x12\x0e\n" +
@@ -2178,7 +2294,7 @@ const file_workflows_workflows_proto_rawDesc = "" +
 	"\x06cursor\x18\x02 \x01(\tR\x06cursor\x12>\n" +
 	"\afilters\x18\x03 \x01(\v2\x1f.workflows.ListWorkflowsFiltersH\x00R\afilters\x88\x01\x01B\n" +
 	"\n" +
-	"\b_filters\"\x9b\x05\n" +
+	"\b_filters\"\xb8\x05\n" +
 	"\x19WorkflowsByUserIDResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -2198,11 +2314,16 @@ const file_workflows_workflows_proto_rawDesc = "" +
 	"\x12resolved_image_ref\x18\r \x01(\tR\x10resolvedImageRef\x122\n" +
 	"\x15resolved_image_digest\x18\x0e \x01(\tR\x13resolvedImageDigest\x12'\n" +
 	"\x0fconfig_revision\x18\x0f \x01(\x03R\x0econfigRevision\x120\n" +
-	"\x14schedule_quiesced_at\x18\x10 \x01(\tR\x12scheduleQuiescedAt\"s\n" +
+	"\x14schedule_quiesced_at\x18\x10 \x01(\tR\x12scheduleQuiescedAt\x12\x1b\n" +
+	"\tpaused_at\x18\x11 \x01(\tR\bpausedAt\"s\n" +
 	"\x15ListWorkflowsResponse\x12B\n" +
 	"\tworkflows\x18\x01 \x03(\v2$.workflows.WorkflowsByUserIDResponseR\tworkflows\x12\x16\n" +
-	"\x06cursor\x18\x02 \x01(\tR\x06cursor2\xbf\n" +
-	"\n" +
+	"\x06cursor\x18\x02 \x01(\tR\x06cursor\"[\n" +
+	"\x18SetWorkflowPausedRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06paused\x18\x03 \x01(\bR\x06paused\"\x1b\n" +
+	"\x19SetWorkflowPausedResponse2\xa1\v\n" +
 	"\x10WorkflowsService\x12W\n" +
 	"\x0eCreateWorkflow\x12 .workflows.CreateWorkflowRequest\x1a!.workflows.CreateWorkflowResponse\"\x00\x12W\n" +
 	"\x0eUpdateWorkflow\x12 .workflows.UpdateWorkflowRequest\x1a!.workflows.UpdateWorkflowResponse\"\x00\x12x\n" +
@@ -2213,7 +2334,8 @@ const file_workflows_workflows_proto_rawDesc = "" +
 	",IncrementWorkflowConsecutiveJobFailuresCount\x12>.workflows.IncrementWorkflowConsecutiveJobFailuresCountRequest\x1a?.workflows.IncrementWorkflowConsecutiveJobFailuresCountResponse\"\x00\x12\xa5\x01\n" +
 	"(ResetWorkflowConsecutiveJobFailuresCount\x12:.workflows.ResetWorkflowConsecutiveJobFailuresCountRequest\x1a;.workflows.ResetWorkflowConsecutiveJobFailuresCountResponse\"\x00\x12~\n" +
 	"\x1bSetWorkflowScheduleQuiesced\x12-.workflows.SetWorkflowScheduleQuiescedRequest\x1a..workflows.SetWorkflowScheduleQuiescedResponse\"\x00\x12`\n" +
-	"\x11TerminateWorkflow\x12#.workflows.TerminateWorkflowRequest\x1a$.workflows.TerminateWorkflowResponse\"\x00\x12W\n" +
+	"\x11TerminateWorkflow\x12#.workflows.TerminateWorkflowRequest\x1a$.workflows.TerminateWorkflowResponse\"\x00\x12`\n" +
+	"\x11SetWorkflowPaused\x12#.workflows.SetWorkflowPausedRequest\x1a$.workflows.SetWorkflowPausedResponse\"\x00\x12W\n" +
 	"\x0eDeleteWorkflow\x12 .workflows.DeleteWorkflowRequest\x1a!.workflows.DeleteWorkflowResponse\"\x00\x12T\n" +
 	"\rListWorkflows\x12\x1f.workflows.ListWorkflowsRequest\x1a .workflows.ListWorkflowsResponse\"\x00BFZDgithub.com/hitesh22rana/chronoverse/pkg/proto/go/workflows;workflowsb\x06proto3"
 
@@ -2229,7 +2351,7 @@ func file_workflows_workflows_proto_rawDescGZIP() []byte {
 	return file_workflows_workflows_proto_rawDescData
 }
 
-var file_workflows_workflows_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_workflows_workflows_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_workflows_workflows_proto_goTypes = []any{
 	(*Schedule)(nil),                                             // 0: workflows.Schedule
 	(*CreateWorkflowRequest)(nil),                                // 1: workflows.CreateWorkflowRequest
@@ -2258,6 +2380,8 @@ var file_workflows_workflows_proto_goTypes = []any{
 	(*ListWorkflowsRequest)(nil),                                 // 24: workflows.ListWorkflowsRequest
 	(*WorkflowsByUserIDResponse)(nil),                            // 25: workflows.WorkflowsByUserIDResponse
 	(*ListWorkflowsResponse)(nil),                                // 26: workflows.ListWorkflowsResponse
+	(*SetWorkflowPausedRequest)(nil),                             // 27: workflows.SetWorkflowPausedRequest
+	(*SetWorkflowPausedResponse)(nil),                            // 28: workflows.SetWorkflowPausedResponse
 }
 var file_workflows_workflows_proto_depIdxs = []int32{
 	0,  // 0: workflows.CreateWorkflowRequest.schedule:type_name -> workflows.Schedule
@@ -2278,22 +2402,24 @@ var file_workflows_workflows_proto_depIdxs = []int32{
 	15, // 15: workflows.WorkflowsService.ResetWorkflowConsecutiveJobFailuresCount:input_type -> workflows.ResetWorkflowConsecutiveJobFailuresCountRequest
 	17, // 16: workflows.WorkflowsService.SetWorkflowScheduleQuiesced:input_type -> workflows.SetWorkflowScheduleQuiescedRequest
 	19, // 17: workflows.WorkflowsService.TerminateWorkflow:input_type -> workflows.TerminateWorkflowRequest
-	21, // 18: workflows.WorkflowsService.DeleteWorkflow:input_type -> workflows.DeleteWorkflowRequest
-	24, // 19: workflows.WorkflowsService.ListWorkflows:input_type -> workflows.ListWorkflowsRequest
-	2,  // 20: workflows.WorkflowsService.CreateWorkflow:output_type -> workflows.CreateWorkflowResponse
-	4,  // 21: workflows.WorkflowsService.UpdateWorkflow:output_type -> workflows.UpdateWorkflowResponse
-	6,  // 22: workflows.WorkflowsService.UpdateWorkflowBuildStatus:output_type -> workflows.UpdateWorkflowBuildStatusResponse
-	8,  // 23: workflows.WorkflowsService.GetWorkflow:output_type -> workflows.GetWorkflowResponse
-	12, // 24: workflows.WorkflowsService.GetWorkflowByID:output_type -> workflows.GetWorkflowByIDResponse
-	11, // 25: workflows.WorkflowsService.GetWorkflowMetadata:output_type -> workflows.GetWorkflowMetadataResponse
-	14, // 26: workflows.WorkflowsService.IncrementWorkflowConsecutiveJobFailuresCount:output_type -> workflows.IncrementWorkflowConsecutiveJobFailuresCountResponse
-	16, // 27: workflows.WorkflowsService.ResetWorkflowConsecutiveJobFailuresCount:output_type -> workflows.ResetWorkflowConsecutiveJobFailuresCountResponse
-	18, // 28: workflows.WorkflowsService.SetWorkflowScheduleQuiesced:output_type -> workflows.SetWorkflowScheduleQuiescedResponse
-	20, // 29: workflows.WorkflowsService.TerminateWorkflow:output_type -> workflows.TerminateWorkflowResponse
-	22, // 30: workflows.WorkflowsService.DeleteWorkflow:output_type -> workflows.DeleteWorkflowResponse
-	26, // 31: workflows.WorkflowsService.ListWorkflows:output_type -> workflows.ListWorkflowsResponse
-	20, // [20:32] is the sub-list for method output_type
-	8,  // [8:20] is the sub-list for method input_type
+	27, // 18: workflows.WorkflowsService.SetWorkflowPaused:input_type -> workflows.SetWorkflowPausedRequest
+	21, // 19: workflows.WorkflowsService.DeleteWorkflow:input_type -> workflows.DeleteWorkflowRequest
+	24, // 20: workflows.WorkflowsService.ListWorkflows:input_type -> workflows.ListWorkflowsRequest
+	2,  // 21: workflows.WorkflowsService.CreateWorkflow:output_type -> workflows.CreateWorkflowResponse
+	4,  // 22: workflows.WorkflowsService.UpdateWorkflow:output_type -> workflows.UpdateWorkflowResponse
+	6,  // 23: workflows.WorkflowsService.UpdateWorkflowBuildStatus:output_type -> workflows.UpdateWorkflowBuildStatusResponse
+	8,  // 24: workflows.WorkflowsService.GetWorkflow:output_type -> workflows.GetWorkflowResponse
+	12, // 25: workflows.WorkflowsService.GetWorkflowByID:output_type -> workflows.GetWorkflowByIDResponse
+	11, // 26: workflows.WorkflowsService.GetWorkflowMetadata:output_type -> workflows.GetWorkflowMetadataResponse
+	14, // 27: workflows.WorkflowsService.IncrementWorkflowConsecutiveJobFailuresCount:output_type -> workflows.IncrementWorkflowConsecutiveJobFailuresCountResponse
+	16, // 28: workflows.WorkflowsService.ResetWorkflowConsecutiveJobFailuresCount:output_type -> workflows.ResetWorkflowConsecutiveJobFailuresCountResponse
+	18, // 29: workflows.WorkflowsService.SetWorkflowScheduleQuiesced:output_type -> workflows.SetWorkflowScheduleQuiescedResponse
+	20, // 30: workflows.WorkflowsService.TerminateWorkflow:output_type -> workflows.TerminateWorkflowResponse
+	28, // 31: workflows.WorkflowsService.SetWorkflowPaused:output_type -> workflows.SetWorkflowPausedResponse
+	22, // 32: workflows.WorkflowsService.DeleteWorkflow:output_type -> workflows.DeleteWorkflowResponse
+	26, // 33: workflows.WorkflowsService.ListWorkflows:output_type -> workflows.ListWorkflowsResponse
+	21, // [21:34] is the sub-list for method output_type
+	8,  // [8:21] is the sub-list for method input_type
 	8,  // [8:8] is the sub-list for extension type_name
 	8,  // [8:8] is the sub-list for extension extendee
 	0,  // [0:8] is the sub-list for field type_name
@@ -2312,7 +2438,7 @@ func file_workflows_workflows_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workflows_workflows_proto_rawDesc), len(file_workflows_workflows_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

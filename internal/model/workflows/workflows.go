@@ -85,6 +85,7 @@ type GetWorkflowResponse struct {
 	ResolvedImageDigest              sql.NullString `db:"resolved_image_digest,omitempty"`
 	ConfigRevision                   int64          `db:"config_revision"`
 	ScheduleQuiescedAt               sql.NullTime   `db:"schedule_quiesced_at,omitempty"`
+	PausedAt                         sql.NullTime   `db:"paused_at,omitempty"`
 }
 
 // ToProto converts the GetWorkflowResponse to its protobuf representation.
@@ -112,6 +113,7 @@ func (r *GetWorkflowResponse) ToProto() *workflowspb.GetWorkflowResponse {
 		ResolvedImageDigest:              r.ResolvedImageDigest.String,
 		ConfigRevision:                   r.ConfigRevision,
 		ScheduleQuiescedAt:               formatNullTime(r.ScheduleQuiescedAt),
+		PausedAt:                         formatNullTime(r.PausedAt),
 	}
 }
 
@@ -228,6 +230,7 @@ type WorkflowByUserIDResponse struct {
 	ResolvedImageDigest              sql.NullString `db:"resolved_image_digest,omitempty"`
 	ConfigRevision                   int64          `db:"config_revision"`
 	ScheduleQuiescedAt               sql.NullTime   `db:"schedule_quiesced_at,omitempty"`
+	PausedAt                         sql.NullTime   `db:"paused_at,omitempty"`
 }
 
 // ListWorkflowsResponse represents the response of ListWorkflowsByUserID.
@@ -264,6 +267,7 @@ func (r *ListWorkflowsResponse) ToProto() *workflowspb.ListWorkflowsResponse {
 			ResolvedImageDigest:              j.ResolvedImageDigest.String,
 			ConfigRevision:                   j.ConfigRevision,
 			ScheduleQuiescedAt:               formatNullTime(j.ScheduleQuiescedAt),
+			PausedAt:                         formatNullTime(j.PausedAt),
 		}
 	}
 

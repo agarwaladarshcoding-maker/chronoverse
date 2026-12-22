@@ -1253,6 +1253,22 @@ func TestResetWorkflowConsecutiveJobFailuresCount(t *testing.T) {
 	}
 }
 
+func TestSetWorkflowPaused(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	repo := workflowsmock.NewMockRepository(ctrl)
+	s := workflows.New(validator.New(), repo)
+
+	repo.EXPECT().SetWorkflowPaused(gomock.Any(), "workflow_id", "user_id", true).Return(nil)
+	if err := s.SetWorkflowPaused(t.Context(), &workflowspb.SetWorkflowPausedRequest{Id: "workflow_id", UserId: "user_id", Paused: true}); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+
+	err := s.SetWorkflowPaused(t.Context(), &workflowspb.SetWorkflowPausedRequest{Id: "workflow_id"})
+	if status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("missing user = %v, want InvalidArgument", err)
+	}
+}
+
 func TestTerminateWorkflow(t *testing.T) {
 	ctrl := gomock.NewController(t)
 

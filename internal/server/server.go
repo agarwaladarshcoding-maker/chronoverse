@@ -262,6 +262,22 @@ func (s *Server) registerRoutes(router *http.ServeMux) {
 			}
 		},
 	)
+	for action, paused := range map[string]bool{"pause": true, "resume": false} {
+		router.HandleFunc(
+			"/workflows/{workflow_id}/"+action,
+			s.withAllowedMethodMiddleware(
+				http.MethodPost,
+				s.withVerifyCSRFMiddleware(
+					s.withVerifySessionMiddleware(
+						s.withAttachAuthorizationTokenInMetadataHeaderMiddleware(auth.ServiceNameWorkflows,
+							s.handleSetWorkflowPaused(paused),
+						),
+					),
+				),
+			),
+		)
+	}
+
 	router.HandleFunc(
 		"/workflows/{workflow_id}",
 		func(w http.ResponseWriter, r *http.Request) {

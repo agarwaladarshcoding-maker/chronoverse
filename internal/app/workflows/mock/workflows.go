@@ -160,6 +160,20 @@ func (mr *MockServiceMockRecorder) ResetWorkflowConsecutiveJobFailuresCount(ctx,
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResetWorkflowConsecutiveJobFailuresCount", reflect.TypeOf((*MockService)(nil).ResetWorkflowConsecutiveJobFailuresCount), ctx, req)
 }
 
+// SetWorkflowPaused mocks base method.
+func (m *MockService) SetWorkflowPaused(ctx context.Context, req *workflows0.SetWorkflowPausedRequest) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetWorkflowPaused", ctx, req)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetWorkflowPaused indicates an expected call of SetWorkflowPaused.
+func (mr *MockServiceMockRecorder) SetWorkflowPaused(ctx, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetWorkflowPaused", reflect.TypeOf((*MockService)(nil).SetWorkflowPaused), ctx, req)
+}
+
 // SetWorkflowScheduleQuiesced mocks base method.
 func (m *MockService) SetWorkflowScheduleQuiesced(ctx context.Context, req *workflows0.SetWorkflowScheduleQuiescedRequest) (bool, error) {
 	m.ctrl.T.Helper()

@@ -52,6 +52,7 @@ type Service interface {
 	ResetWorkflowConsecutiveJobFailuresCount(ctx context.Context, req *workflowspb.ResetWorkflowConsecutiveJobFailuresCountRequest) error
 	SetWorkflowScheduleQuiesced(ctx context.Context, req *workflowspb.SetWorkflowScheduleQuiescedRequest) (bool, error)
 	TerminateWorkflow(ctx context.Context, req *workflowspb.TerminateWorkflowRequest) error
+	SetWorkflowPaused(ctx context.Context, req *workflowspb.SetWorkflowPausedRequest) error
 	DeleteWorkflow(ctx context.Context, req *workflowspb.DeleteWorkflowRequest) error
 	ListWorkflows(ctx context.Context, req *workflowspb.ListWorkflowsRequest) (*workflowsmodel.ListWorkflowsResponse, error)
 }
@@ -534,6 +535,43 @@ func (w *Workflows) TerminateWorkflow(
 	}
 
 	return &workflowspb.TerminateWorkflowResponse{}, nil
+}
+
+// SetWorkflowPaused pauses or resumes a workflow.
+func (w *Workflows) SetWorkflowPaused(
+	ctx context.Context,
+	req *workflowspb.SetWorkflowPausedRequest,
+) (
+	res *workflowspb.SetWorkflowPausedResponse,
+	err error,
+) {
+	ctx, span := w.tp.Start(
+		ctx,
+		"App.SetWorkflowPaused",
+		trace.WithAttributes(
+			attribute.String("id", req.GetId()),
+			attribute.String("user_id", req.GetUserId()),
+			attribute.Bool("paused", req.GetPaused()),
+		),
+	)
+
+	defer func() {
+		if err != nil {
+			span.SetStatus(otelcodes.Error, err.Error())
+			span.RecordError(err)
+		}
+		span.End()
+	}()
+
+	ctx, cancel := context.WithTimeout(ctx, w.cfg.Deadline)
+	defer cancel()
+
+	err = w.svc.SetWorkflowPaused(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	return &workflowspb.SetWorkflowPausedResponse{}, nil
 }
 
 // DeleteWorkflow deletes a workflow.

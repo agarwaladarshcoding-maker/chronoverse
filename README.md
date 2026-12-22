@@ -17,6 +17,7 @@ analytics into one self-hosted stack.
 
 - **Workflow management**: create, update, terminate, delete, search, and monitor workflows.
 - **Scheduled and manual runs**: run workflows automatically on a cron expression in a chosen IANA timezone, or trigger a job on demand.
+- **Pause and resume**: `POST /workflows/{workflow_id}/pause` holds dispatch without terminating the workflow; `/resume` releases it. Queued and running jobs finish, and runs that came due while paused are not multiplied.
 - **Workflow kinds**:
   - `HEARTBEAT`: lightweight health-check workflow without execution logs.
   - `CONTAINER`: runs containerized workloads and can retain stdout/stderr logs.

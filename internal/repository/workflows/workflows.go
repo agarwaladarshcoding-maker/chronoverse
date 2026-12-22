@@ -298,6 +298,7 @@ func (r *Repository) CreateWorkflow(
 			created_at,
 			updated_at,
 			terminated_at,
+			paused_at,
 			log_retention,
 			generation,
 			build_hash,
@@ -565,6 +566,7 @@ func (r *Repository) UpdateWorkflow(
 				ELSE consecutive_job_failures_count
 			END,
 			terminated_at = NULL,
+			paused_at = NULL,
 			config_revision = $10
 		WHERE
 			id = $8
@@ -788,6 +790,7 @@ func (r *Repository) GetWorkflow(ctx context.Context, workflowID, userID string)
 			created_at,
 			updated_at,
 			terminated_at,
+			paused_at,
 			log_retention,
 			generation,
 			build_hash,
@@ -1294,6 +1297,72 @@ func (r *Repository) TerminateWorkflow(ctx context.Context, workflowID, userID s
 	return nil
 }
 
+// SetWorkflowPaused holds or releases dispatch for a workflow. The update
+// takes the workflow row lock that the scheduler also takes, so once a pause
+// returns no later dispatch can select the workflow. Pausing twice keeps the
+// first pause time. A terminated workflow cannot be paused or resumed.
+func (r *Repository) SetWorkflowPaused(ctx context.Context, workflowID, userID string, paused bool) (err error) {
+	ctx, span := r.tp.Start(ctx, "Repository.SetWorkflowPaused")
+	defer func() {
+		if err != nil {
+			span.SetStatus(otelcodes.Error, err.Error())
+			span.RecordError(err)
+		}
+		span.End()
+	}()
+
+	tx, err := r.pg.BeginTx(ctx)
+	if err != nil {
+		return mapWorkflowWriteError(err, "failed to start transaction")
+	}
+	//nolint:errcheck // Rollback is a no-op after commit.
+	defer tx.Rollback(ctx)
+
+	var terminated bool
+	query := fmt.Sprintf(`
+		SELECT
+			terminated_at IS NOT NULL
+		FROM
+			%s
+		WHERE
+			id = $1
+			AND user_id = $2
+		FOR UPDATE;
+	`, postgres.TableWorkflows)
+	if err = tx.QueryRow(ctx, query, workflowID, userID).Scan(&terminated); err != nil {
+		switch {
+		case r.pg.IsNoRows(err):
+			return status.Error(codes.NotFound, "workflow not found or not owned by user")
+		case r.pg.IsInvalidTextRepresentation(err):
+			return status.Errorf(codes.InvalidArgument, "invalid workflow ID: %v", err)
+		}
+		return mapWorkflowWriteError(err, "failed to read workflow")
+	}
+	if terminated {
+		return status.Error(codes.FailedPrecondition, "workflow is terminated")
+	}
+
+	query = fmt.Sprintf(`
+		UPDATE %s
+		SET
+			paused_at = CASE
+				WHEN $3::boolean THEN COALESCE(paused_at, clock_timestamp() AT TIME ZONE 'utc')
+			END
+		WHERE
+			id = $1
+			AND user_id = $2;
+	`, postgres.TableWorkflows)
+	if _, err = tx.Exec(ctx, query, workflowID, userID, paused); err != nil {
+		return mapWorkflowWriteError(err, "failed to set workflow pause state")
+	}
+
+	if err = tx.Commit(ctx); err != nil {
+		return mapWorkflowWriteError(err, "failed to commit transaction")
+	}
+
+	return nil
+}
+
 // DeleteWorkflow deletes a workflow.
 //
 //nolint:gocyclo // The cyclomatic complexity is high due to the different conditions and queries.
@@ -1509,6 +1578,7 @@ func (r *Repository) ListWorkflows(
 			created_at,
 			updated_at,
 			terminated_at,
+			paused_at,
 			log_retention,
 			generation,
 			build_hash,

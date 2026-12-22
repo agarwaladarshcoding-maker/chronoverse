@@ -99,6 +99,7 @@ func (r *Repository) Run(ctx context.Context) (total int, err error) {
 				WHERE
 					w.build_status = 'COMPLETED'
 					AND w.terminated_at IS NULL
+					AND w.paused_at IS NULL
 					AND (
 						w.kind <> 'CONTAINER'
 						OR NOT workflow_container_blocked (w.id)
@@ -264,6 +265,7 @@ func (r *Repository) Run(ctx context.Context) (total int, err error) {
 				WHERE
 					w.id = j.workflow_id
 					AND w.terminated_at IS NULL
+					AND w.paused_at IS NULL
 					AND (
 						w.kind <> 'CONTAINER'
 						OR NOT workflow_container_blocked (w.id)
